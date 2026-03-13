@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Latihan CRUD Sederhana By Zaldi Trenggono PPLG X4</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+    }
+
+    .kotak-form {
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 20px;
+      width: 50%;
+      border-radius: 5px;
+    }
+
+    #form-tambah {
+      background-color: #f9f9f9;
+    }
+
+    #form-edit {
+      background-color: #ffffe0;
+      border-color: #f0e68c;
+    }
+
+    input {
+      padding: 5px;
+      margin-right: 5px;
+      margin-bottom: 5px;
+    }
+
+    button {
+      padding: 6px 12px;
+      cursor: pointer;
+      margin-right: 5px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 60%;
+      margin-top: 10px;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .hilang {
+      display: none;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <h1>Input Data Siswa</h1>
+
+  <!-- form tambah data -->
+  <div class="kotak-form" id="form-tambah">
+    <h3>Tambah Data Baru</h3>
+    <input type="text" id="tambah-nama" placeholder="Nama">
+    <input type="text" id="tambah-rombel" placeholder="Rombel">
+    <input type="text" id="tambah-rayon" placeholder="Rayon">
+    <input type="number" id="tambah-nilai" placeholder="Nilai (0-100)" min="0" max="100">
+    <button onclick="tambahData()">Tambah Siswa</button>
+    <button onclick="cariData()">Cari</button>
+  </div>
+
+  <!-- form edit data -->
+  <div class="kotak-form hilang" id="form-edit">
+    <h3>Edit Data Siswa</h3>
+    <input type="text" id="edit-nama" placeholder="Nama Baru">
+    <input type="text" id="edit-rombel" placeholder="Rombel Baru">
+    <input type="text" id="edit-rayon" placeholder="Rayon Baru">
+    <input type="text" id="edit-nilai" placeholder="Nilai Baru">
+    <br><br>
+    <button onclick="updateData()">Update Data</button>
+    <button onclick="deleteData()">Delete Data</button>
+    <button onclick="batalEdit()">Batal</button>
+  </div>
+
+  <h1>Daftar Siswa</h1>
+
+  <!-- tabel data -->
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Rombel</th>
+        <th>Rayon</th>
+        <th>Nilai</th>
+        <th>Grade</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="table-body">
+      <!-- daftar data -->
+    </tbody>
+  </table>
+
+
+  <script>
+    // baris yang sedang diedit
+    let barisAktif = null;
+
+    // hitung grade dari nilai
+    function grade(n) {
+      n = parseFloat(n);
+      return n >= 90 ? "A" : n >= 80 ? "B" : "C";
+    }
+
+    // hitung status lulus berdasarkan kkm 75
+    function status(n) {
+      return parseFloat(n) >= 75 ? "Lulus" : "Tidak Lulus";
+    }
+
+    // buat baris tabel baru dan tambahkan ke tbody
+    function tambahData() {
+      const nama = document.getElementById("tambah-nama").value;
+      const rombel = document.getElementById("tambah-rombel").value;
+      const rayon = document.getElementById("tambah-rayon").value;
+      const nilai = document.getElementById("tambah-nilai").value;
+
+      // buat baris dengan innerHTML sekali jalan
+      const baris = document.createElement("tr");
+      baris.innerHTML = `
+        <td>${nama}</td>
+        <td>${rombel}</td>
+        <td>${rayon}</td>
+        <td>${nilai}</td>
+        <td>${grade(nilai)}</td>
+        <td>${status(nilai)}</td>
+        <td><button onclick="bukaFormEdit(this.closest('tr'))">Edit</button></td>
+      `;
+
+      document.getElementById("table-body").appendChild(baris);
+      console.log("ditambahkan:", nama, nilai, grade(nilai), status(nilai));
+
+      // reset input
+      ["tambah-nama", "tambah-rombel", "tambah-rayon", "tambah-nilai"]
+        .forEach(id => document.getElementById(id).value = "");
+    }
+
+    // isi form edit dari data baris yang diklik
+    function bukaFormEdit(baris) {
+      const td = baris.getElementsByTagName("td");
+      document.getElementById("edit-nama").value = td[0].innerText;
+      document.getElementById("edit-rombel").value = td[1].innerText;
+      document.getElementById("edit-rayon").value = td[2].innerText;
+      document.getElementById("edit-nilai").value = td[3].innerText;
+
+      barisAktif = baris;
+      document.getElementById("form-edit").classList.remove("hilang");
+      document.getElementById("form-tambah").classList.add("hilang");
+    }
+
+    // perbarui baris yang sedang diedit
+    function updateData() {
+      const td = barisAktif.getElementsByTagName("td");
+      const nilai = document.getElementById("edit-nilai").value;
+
+      td[0].innerText = document.getElementById("edit-nama").value;
+      td[1].innerText = document.getElementById("edit-rombel").value;
+      td[2].innerText = document.getElementById("edit-rayon").value;
+      td[3].innerText = nilai;
+      td[4].innerText = grade(nilai);
+      td[5].innerText = status(nilai);
+
+      console.log("diperbarui:", td[0].innerText, nilai, grade(nilai), status(nilai));
+      batalEdit();
+    }
+
+    // hapus baris aktif
+    function deleteData() {
+      barisAktif.remove();
+      console.log("data dihapus");
+      batalEdit();
+    }
+
+    // tutup form edit
+    function batalEdit() {
+      document.getElementById("form-edit").classList.add("hilang");
+      document.getElementById("form-tambah").classList.remove("hilang");
+      barisAktif = null;
+    }
+
+    // filter baris berdasarkan nama
+    function cariData() {
+      const cari = document.getElementById("tambah-nama").value.toLowerCase();
+      const semua = document.getElementById("table-body").getElementsByTagName("tr");
+      let ada = false;
+
+      for (const baris of semua) {
+        const cocok = baris.getElementsByTagName("td")[0].innerText.toLowerCase().includes(cari);
+        baris.style.display = cocok ? "" : "none";
+        if (cocok) ada = true;
+      }
+
+      if (!ada && cari !== "") console.log("data", cari, "tidak ditemukan");
+    }
+  </script>
+
+</body>
+
+</html>
